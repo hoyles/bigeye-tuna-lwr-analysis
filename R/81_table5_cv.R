@@ -54,7 +54,7 @@ cv_job <- function(j) {
 jobs_cv <- unlist(lapply(names(SPECS), function(s) lapply(1:K, function(k) list(spec = s, k = k))), recursive = FALSE)
 cat(sprintf("%d CV fits on 8 workers ...\n", length(jobs_cv)))
 cl <- makeCluster(8)
-clusterExport(cl, c("LIB", "JOBDIR"))
+clusterExport(cl, c("LIB", "JOBDIR"), envir = environment())
 clusterExport(cl, c("D", "S"), envir = list2env(list(D = d, S = SPECS)))
 t0 <- Sys.time()
 cv <- bind_rows(Filter(Negate(is.null), parLapplyLB(cl, jobs_cv, cv_job)))

@@ -1,7 +1,7 @@
 # ==============================================================================
 # 46_period_bootstrap.R -- Uncertainty in b for each period by resampling trips
 #
-# Sections 3.6 and 4.9.
+# Sections 3.6 and 4.9. Equation (3) at gamma = 1, as in 39_ and 59_.
 #
 # ENGINE AND TIMING: bam, 2 periods x 300 resamples in parallel; 10-25 min.
 # Run from the repository root after R/00_setup.R; see README.md for the order.
@@ -43,7 +43,7 @@ one_boot <- function(job) {
     dd$sexf <- factor(dd$sexf)
   }
   m <- try(bam(F_EQ1, data = dd, family = scat, method = "fREML",
-               discrete = TRUE, gamma = 1.4), silent = TRUE)
+               discrete = TRUE, gamma = 1), silent = TRUE)
   if (inherits(m, "try-error")) return(NULL)
   data.frame(period = job$period, rep = job$rep,
              b = unname(coef(m)["loglen"]),
@@ -85,23 +85,6 @@ cat(sprintf("  in NOMINAL standard errors      : %.1f sigma\n", abs(d_nom)))
 cat(sprintf("  in TRIP-BOOTSTRAP standard errors: %.1f sigma\n", abs(d_boot)))
 cat(sprintf("  the nominal SE understates the uncertainty by a factor of %.1f (RGG), %.1f (RGT)\n",
             Bg/sg, Bt/st))
-
-cat("\n=== READING THIS ===\n")
-if (abs(d_boot) > 3) {
-  cat("  The difference between periods survives resampling trips. It is not\n")
-  cat("  merely an artefact of which trips each decade happened to contain.\n")
-} else if (abs(d_boot) > 2) {
-  cat("  The difference is marginal once trip resampling is allowed for. Report\n")
-  cat("  the bootstrap interval, not the nominal one, and do not call it decisive.\n")
-} else {
-  cat("  The difference between periods is WITHIN what resampling trips produces.\n")
-  cat("  A decade of new sampling would generate a difference of this size with no\n")
-  cat("  change in the fish at all. This demonstrates the update trap on our own\n")
-  cat("  data rather than arguing it from variance components.\n")
-}
-cat("\n  NOTE: the periods also differ in recorded process type, so even a\n")
-cat("  surviving difference could not be attributed to the fish without further\n")
-cat("  argument.\n")
 
 write_csv(summ, file.path(OUT, "TableR71_period_bootstrap.csv"))
 saveRDS(list(summ = summ, res = res), file.path(OUT, "period_bootstrap.rds"))

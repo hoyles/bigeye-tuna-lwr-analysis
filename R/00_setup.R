@@ -63,6 +63,24 @@ extract_ranef <- function(mod, term = NULL) {
 
 lon360 <- function(x) ifelse(x < 0, x + 360, x)
 
+# The one saved fit in `dir` whose file name matches `pattern` (for fits that
+# other scripts save under names that hash their formula).
+saved_fit <- function(dir, pattern) {
+  f <- list.files(file.path(OUT, dir), pattern, full.names = TRUE)
+  if (length(f) != 1) stop(length(f), " files in output/", dir, " match ", pattern, "; run the script that saves it")
+  f
+}
+# Model A fitted at gamma = 1 by 85_, the source of the estimated SDs of the
+# random effects (section 3.4)
+modelA_g1_file <- function() saved_fit("gamma_gam_jobs", "^modelA_.*_g1\\.00_ML_n[0-9]+\\.rds$")
+# Cache files carry a key from the script's code (comments removed) and the number
+# of rows analysed, so a changed model or dataset is refitted rather than read from
+# an older cache.
+script_key <- function(script, n) {
+  code <- grep("^\\s*(#|$)", readLines(file.path("R", script)), value = TRUE, invert = TRUE)
+  substr(digest::digest(list(code, n)), 1, 8)
+}
+
 # --- WCPFC bigeye assessment regions (Day et al. 2023), plus R10 and R11 -------
 regions_json <- '{
   "fishery_regions": [

@@ -76,7 +76,7 @@ run_fit <- function(j) {
 }
 cat("fitting", length(J), "gam models on 6 workers ...\n")
 cl <- makeCluster(6)
-clusterExport(cl, c("DATA", "LIB", "JOBDIR")); clusterEvalQ(cl, library(digest))
+clusterExport(cl, c("DATA", "LIB", "JOBDIR"), envir = environment()); clusterEvalQ(cl, library(digest))
 t0 <- Sys.time()
 fits <- parLapplyLB(cl, J, run_fit); stopCluster(cl)
 names(fits) <- sapply(J, `[[`, "id")
@@ -91,7 +91,7 @@ icc_mom <- function(x, g) { s <- split(x, g); s <- s[lengths(s) >= 2]; n <- leng
   gm <- sum(n*mn)/sum(n); msb <- sum(n*(mn-gm)^2)/(length(s)-1)
   msw <- sum(sapply(s, function(z) sum((z-mean(z))^2)))/(sum(n)-length(s)); n0 <- (sum(n)-sum(n^2)/sum(n))/(length(s)-1)
   c(icc = (msb-msw)/(msb+(n0-1)*msw), n0 = n0) }
-hbf_range <- function(m) {                     # as 29_: s(hbf) across HBF 11-32, at any length
+hbf_range <- function(m) {                     # s(hbf) across HBF 11-32, at any length
   if (!"s(hbf)" %in% sapply(m$smooth, `[[`, "label")) return(NA_real_)
   nd <- m$model[rep(1, 22), ]; nd$hbf <- 11:32
   p <- predict(m, nd, type = "terms")[, "s(hbf)"]; 100 * (exp(diff(range(p))) - 1) }

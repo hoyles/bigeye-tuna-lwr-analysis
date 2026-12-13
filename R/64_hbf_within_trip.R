@@ -100,7 +100,7 @@ F3 <- as.formula(paste(base, "+ s(hbf_w, k=5)"))
 F4 <- as.formula(paste(base, "+ hbf_w + dayfrac"))
 
 # ENGINE, SPLIT BY PURPOSE. The within-trip coefficient and its interval are
-# quoted in section 4.2 and in the response letter as a BOUND, so they must come
+# quoted in section 4.2 as a BOUND, so they must come
 # from an exact fit: a bound stated with a confidence interval is exactly what
 # bam(discrete=TRUE) may not supply. REML rather than ML because these are
 # reported rather than compared, and no AIC from this script is quoted anywhere.
@@ -189,7 +189,7 @@ cat("  (Residuals are reshuffled independently, which ignores residual within-tr
 cat("  correlation and so flatters detection slightly.)\n")
 
 # ------------------------------------------------------------------------------
-# 4. bait, the same way -- the coauthor raises it alongside HBF
+# 4. bait, the same way
 # ------------------------------------------------------------------------------
 cat("\n=== bait: does it change within a trip? ===\n")
 bt <- d %>% group_by(tripf) %>% summarise(nb = n_distinct(baitType), n = dplyr::n(),

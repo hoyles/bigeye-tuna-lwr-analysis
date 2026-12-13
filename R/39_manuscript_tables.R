@@ -1,7 +1,9 @@
 # ==============================================================================
 # 39_manuscript_tables.R -- Manuscript tables from the final model
 #
-# Tables 6-11. Model B (equation 3) is fitted here, for all data and by region.
+# Tables 6-11. Model B (equation 3) is fitted here, for all data and by region,
+# at gamma = 1: it has no smooth terms, and gamma > 1 would shrink the variances
+# of its random effects (section 3.4).
 #
 # ENGINE AND TIMING: about 10 gam fits; 2-5 min.
 # Run from the repository root after R/00_setup.R; see README.md for the order.
@@ -74,7 +76,7 @@ fit_eq1 <- function(dd, label) {
                 label, nrow(dd), n_distinct(dd$tripf)))
     return(NULL)
   }
-  mm <- try(gam(F_EQ1, data = dd, family = scat, method = "REML", gamma = 1.4),
+  mm <- try(gam(F_EQ1, data = dd, family = scat, method = "REML", gamma = 1),
             silent = TRUE)
   if (inherits(mm, "try-error")) {
     cat(sprintf("  %-10s FAILED\n", label)); return(NULL)
